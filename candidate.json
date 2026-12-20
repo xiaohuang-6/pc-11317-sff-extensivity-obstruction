@@ -1,0 +1,38 @@
+{
+  "problem_id": "PC-11317",
+  "record_id": "PC-011317",
+  "title": "Universal extensivity obstruction and variance threshold for the regularized-SFF fast-scrambling speed limit (arXiv:2404.15403v2 Eqs. (8), (10), (24))",
+  "result_type": "obstruction_theorem_with_certified_bounds",
+  "claim": "For any non-degenerate regularized energy distribution N_beta with CGF Lambda(tau) = ln Z_beta(tau), every Euclidean strip [tau1, tau2] containing 0 (width W = tau2 - tau1 > 0), every energy shift H -> H - c0 I, and every exceptional-set parameter ell > 0, the lower bound t_s^(24) of arXiv:2404.15403v2 Eqs. (8)/(24) is strictly negative for S = ln(f_beta^2/P_scr) <= 0 and satisfies t_s^(24) <= (W/pi) ln(a + pi*S/(2*C_* * Delta_mid(tau1,tau2))) for S > 0, where C_* = 2(pi^2+8)(2+sqrt(3))exp(sqrt(3)-1) and a = 2*pi/C_*. Consequently, under local curvature V_min = inf Lambda'' >= v0*N and large-W conditions, sup t_s^(24) <= P_* sqrt(S_+/V_min) = O(1) for extensive subsystems (and O(N^(-(1-kappa)/2)) -> 0 for N_S ~ N^kappa, kappa < 1), never Omega(beta ln N); achieving Omega(beta ln N) requires Delta_mid = O(N^(1-eta)) at fixed W = c*beta and V_min = O(N/(beta ln N)^2) over all W > 0.",
+  "certified_bounds": {
+    "rounding_convention": "lower bounds ROUND_FLOOR, upper bounds ROUND_CEILING",
+    "C_star_upper": "277.3435738414",
+    "prefactor_2kappa_over_sqrt_piC_upper": "0.049928713839",
+    "model1_uniform_h_ts_upper": "0.110583286572",
+    "model1_x_triv_alpha_1_4_lower": "0.730763930814",
+    "model2_beta_0_5_ts_cor1_upper_all_m": "0.0085968071",
+    "model2_beta_0_5_direct_tK_upper": "0.1147500408",
+    "model3_NS_ge_58_J_ts_upper": "1.3598824510",
+    "model3_alpha_1_4_bh_0_5_asymp_upper": "0.0778600321",
+    "model4_jt_S0_zero_ts_over_beta_upper": "0.022931226079",
+    "model4_ads5_ts_over_beta_upper": "0.009929512162",
+    "model4_tfim_crit_alpha_1_upper": "0.064586314371",
+    "model5_gauss_sym_lower": "0.039795486135",
+    "model5_gauss_sym_upper": "0.039795486136",
+    "model5_gauss_thm1_upper": "0.049928713839"
+  },
+  "prior_issue_check": {
+    "github_search_PC_11317": "1 existing issue: #3498 ([Challenge] PC-11317: Absolute distinguishability needs an initial margin to test scrambling, open, type:challenge); orthogonal to this mathematical obstruction on arXiv:2404.15403v2.",
+    "commons_contributions_json": "0 entries mentioning 11317.",
+    "round6_accepted_json": "0 entries mentioning 11317.",
+    "literature_2024_2026": "Checked arXiv:2404.15403v2 (PRL 136, 150401, 2026), arXiv:2611.20958v1 (16 Nov 2026, cites 2404.15403 only in passing as [48]), arXiv:2212.14021 (PRL 132, 040402, 2024), arXiv:1111.6580, arXiv:0808.2096, and OpenAlex citing works of 2404.15403 (17 citations, none proving this extensivity obstruction)."
+  },
+  "verification": {
+    "command": "python3 -B verify.py",
+    "dependencies": ["python-flint 0.9.0", "numpy", "stdlib"],
+    "deterministic": true,
+    "certificates_file": "certificates.json",
+    "proof_file": "proof.md"
+  },
+  "scope_and_limitations": "Does not settle whether thermal black holes attain the fastest scrambling time or establish a general (beta/2pi) log N subsystem trace-distance lower bound. Does not claim arXiv:2404.15403v2 Eq. (8) is mathematically false; proves its asymptotic Omega(beta log N) regime fails whenever the regularized energy variance is extensive (C_V = Theta(N)) and quantifies the exact variance threshold. Extremal ground-state entropy S0 >> S_th in JT gravity and negative-heat-capacity 4D Schwarzschild (divergent canonical partition function) are explicitly excluded."
+}
