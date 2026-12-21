@@ -1,4 +1,114 @@
 {
+  "counterexample_no_midpoint_cutoffs": {
+    "asymptotic_ts_over_beta_lnN_lower": "0.407913387753",
+    "description": "N=8000m, N_S=N/4, m unit-gap bath qubits + 7999m qubits with gap N^-2, canonical bath, c0=0, [0, beta ln N], P_scr=2^(-N_S/2)",
+    "lam2_at_N2_beta1_m1_upper": "3.840E-13",
+    "right_cutoff_abs_per_m_lower": "4.012774",
+    "right_cutoff_per_m_ln2_lower": "5.789210",
+    "samples": [
+      {
+        "Cv_bath_over_N_lower": "0.0000073438",
+        "Gamma_ub_upper": "0.69342804",
+        "N": 8000,
+        "S_lb_lower": "692.45397087",
+        "V_fixed_pm1_over_N_lower": "0.0000216380",
+        "beta": "0.5",
+        "cor1_thresh_lb_lower": "4.01277427",
+        "dm_left_m100_0_upper": "0.41296972",
+        "dm_right_0_100_upper": "0.28796972",
+        "m": 1,
+        "ts_over_beta_lnN_mid_lower": "0.5141453289",
+        "ts_over_beta_lnN_simple_lower": "0.4077844121"
+      },
+      {
+        "Cv_bath_over_N_lower": "0.0000073438",
+        "Gamma_ub_upper": "69.31472231",
+        "N": 800000,
+        "S_lb_lower": "69245.40333731",
+        "V_fixed_pm1_over_N_lower": "0.0000216380",
+        "beta": "0.5",
+        "m": 100,
+        "ts_over_beta_lnN_mid_lower": "0.4817233371",
+        "ts_over_beta_lnN_simple_lower": "0.4079133682"
+      },
+      {
+        "Cv_bath_over_N_lower": "0.0000245764",
+        "Gamma_ub_upper": "0.69370889",
+        "N": 8000,
+        "S_lb_lower": "692.45390837",
+        "V_fixed_pm1_over_N_lower": "0.0000186433",
+        "beta": "1",
+        "cor1_thresh_lb_lower": "4.01277391",
+        "dm_left_m100_0_upper": "0.48703850",
+        "dm_right_0_100_upper": "0.23703850",
+        "m": 1,
+        "ts_over_beta_lnN_mid_lower": "0.5335015083",
+        "ts_over_beta_lnN_simple_lower": "0.4076554886"
+      },
+      {
+        "Cv_bath_over_N_lower": "0.0000245764",
+        "Gamma_ub_upper": "69.31472656",
+        "N": 800000,
+        "S_lb_lower": "69245.40333668",
+        "V_fixed_pm1_over_N_lower": "0.0000186433",
+        "beta": "1",
+        "m": 100,
+        "ts_over_beta_lnN_mid_lower": "0.5295777740",
+        "ts_over_beta_lnN_simple_lower": "0.4079133487"
+      },
+      {
+        "Cv_bath_over_N_lower": "0.0000524967",
+        "Gamma_ub_upper": "0.69427059",
+        "N": 8000,
+        "S_lb_lower": "692.45378337",
+        "V_fixed_pm1_over_N_lower": "0.0000131241",
+        "beta": "2",
+        "cor1_thresh_lb_lower": "4.01277318",
+        "dm_left_m100_0_upper": "0.65663085",
+        "dm_right_0_100_upper": "0.15663085",
+        "m": 1,
+        "ts_over_beta_lnN_mid_lower": "0.6604222475",
+        "ts_over_beta_lnN_simple_lower": "0.4073977982"
+      },
+      {
+        "Cv_bath_over_N_lower": "0.0000524967",
+        "Gamma_ub_upper": "69.31473505",
+        "N": 800000,
+        "S_lb_lower": "69245.40333543",
+        "V_fixed_pm1_over_N_lower": "0.0000131241",
+        "beta": "2",
+        "m": 100,
+        "ts_over_beta_lnN_mid_lower": "0.6609461530",
+        "ts_over_beta_lnN_simple_lower": "0.4079133097"
+      },
+      {
+        "Cv_bath_over_N_lower": "0.0000207751",
+        "Gamma_ub_upper": "0.69595568",
+        "N": 8000,
+        "S_lb_lower": "692.45340837",
+        "V_fixed_pm1_over_N_lower": "0.0000035566",
+        "beta": "5",
+        "cor1_thresh_lb_lower": "4.01277101",
+        "dm_left_m100_0_upper": "1.28944487",
+        "dm_right_0_100_upper": "0.03944487",
+        "m": 1,
+        "ts_over_beta_lnN_mid_lower": "1.0941156493",
+        "ts_over_beta_lnN_simple_lower": "0.4066259758"
+      },
+      {
+        "Cv_bath_over_N_lower": "0.0000207751",
+        "Gamma_ub_upper": "69.31476054",
+        "N": 800000,
+        "S_lb_lower": "69245.40333168",
+        "V_fixed_pm1_over_N_lower": "0.0000035566",
+        "beta": "5",
+        "m": 100,
+        "ts_over_beta_lnN_mid_lower": "1.0997302243",
+        "ts_over_beta_lnN_simple_lower": "0.4079131926"
+      }
+    ],
+    "unit_gap_right_dm_sup_upper": "0.346574"
+  },
   "flint_version": "0.9.0",
   "model1_noninteracting_qubits": {
     "case_alpha_1_4_bh_0_5": {
@@ -105,7 +215,7 @@
       "thresh_58_upper": "0.1164869515"
     }
   },
-  "model4_canonical_bh_and_tfim": {
+  "model4_canonical_proxy_eq20_bh_and_tfim": {
     "ads_d_plus_1": [
       {
         "ads_dim": 3,
@@ -136,22 +246,26 @@
         "ts_over_beta_upper": "0.007447134122"
       }
     ],
+    "ads_d_plus_1_scope": "Canonical Eq. (20) proxy; S_0 = 0, entropy cap S_{2,S} <= S(beta) = (p+1)*c_d*N_dof*beta^(-p) (S_+ <= S(beta)/2), p = d - 1 >= 1.",
     "jt_schwarzian_ads2": {
       "S0_over_Sth_max_condition_lower": "171.5624028464",
       "dm_left_unit_lower": "0.333333333333",
       "dm_right_unit_lower": "0.066666666666",
       "laplace_rel_err_C1_bp1": "1E-40",
       "lwf_thresh_unit_upper": "0.005795005074",
+      "scope": "Canonical Eq. (20) proxy; S_0 = 0, entropy cap S_{2,S} <= S_th(beta) = 4*pi^2*C/beta (S_+ <= S_th/2); 4D Schwarzschild (C_V < 0) excluded.",
       "ts_over_beta_upper_S0_zero": "0.022931226079"
     },
+    "proxy_scope": "Canonical partition-function proxy Z(beta/2+tau)/Z(beta/2) (arXiv:2404.15403v2 Eq. (20)) under stated entropy caps (and thermodynamic limit for TFIM); NOT controlled bounds for the actual Eq. (16) subsystem measure.",
     "tfim_1d_critical_g1_J1_beta1": {
-      "J_ts_cor1_upper_alpha_1": "0.064586314371",
-      "J_ts_cor1_upper_alpha_1_4": "0.032293157186",
+      "J_ts_cor1_upper_proxy_cap_eighth_N_ln2": "0.032293157186",
+      "J_ts_cor1_upper_proxy_cap_half_N_ln2": "0.064586314371",
       "delta_0": "0.4",
       "dm_left_per_site_lower": "0.030860173244",
       "dm_right_per_site_lower": "0.013333569529",
       "jw_vs_ed_max_rel_err": 5.586e-15,
       "large_w_thresh_alpha1_upper": "0.002008395715",
+      "scope": "Canonical Eq. (20) proxy in the thermodynamic limit, entropy cap S_{2,S} <= alpha*N*ln(2) (S_+ <= alpha*N*ln(2)/2). At alpha = 1, actual Eq. (16) gives the unweighted Z(tau)/Z(0), not this canonical proxy.",
       "v_min_per_site_lower": "0.207116748076"
     }
   },

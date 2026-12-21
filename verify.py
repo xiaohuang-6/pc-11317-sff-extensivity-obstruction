@@ -723,8 +723,137 @@ def certify_model3_classical_ising(consts: dict) -> dict:
     }
 
 
+def certify_counterexample_no_midpoint_cutoffs(consts: dict) -> dict:
+    """Certify the N = 8000m counterexample showing Corollary 1's midpoint cutoffs
+    and uniform tilted-variance hypothesis cannot be dropped.
+
+    N = 8000m, N_S = N/4 = 2000m, N_E = 3N/4 = 6000m, single-qubit eigenvalues {0, omega_i}
+    (zero energy shift c0 = 0): m unit-gap bath qubits (omega_i = 1) and 7999m remaining
+    qubits (2000m system + 5999m bath) with gap omega_i = N^-2, canonical bath at fixed beta > 0,
+    P_scr = 2^(-N_S/2) = 2^(-1000m).
+    """
+    pi = consts["pi"]
+    C_star = consts["C_star"]
+    lwf = consts["large_w_factor"]
+    ln2 = arb(2).log()
+
+    asymp_slope = (arb(999) / C_star).log() / pi
+    assert_arb_gt(asymp_slope, arb(0), "Counterexample asymptotic slope > 0")
+    right_cutoff_in_m_ln2 = lwf * 999
+    right_cutoff_abs_per_m = lwf * 999 * ln2
+    assert_arb_gt(right_cutoff_in_m_ln2, arb(1) / 2, "Right midpoint cutoff exceeds unit-gap ceiling ln(2)/2")
+
+    rows = []
+    for beta_s in ["0.5", "1", "2", "5"]:
+        beta = arb(beta_s)
+        gam_unit = (beta / 2).cosh().log() - 2 * (beta / 4).cosh().log()
+        assert_arb_lt(gam_unit, ln2, "Unit-gap gamma(beta/2) < ln 2")
+        cv_per_N_lb = (beta**2 / 4) / ((beta / 2).cosh() ** 2) / 8000
+        # Fixed window [-1, 1] uniform tilted-variance lower bound from unit-gap bath qubits
+        v_fixed_per_N_lb = (arb(1) / 4) / (((beta / 2 + 1) / 2).cosh() ** 2) / 8000
+        # Unit-gap asymptotic midpoint-defect ceilings (for all delta_+, delta_- > 0)
+        dm_unit_r_sup = (1 + (-beta / 2).exp()).log() / 2
+        dm_unit_l_sup = (1 + (beta / 2).exp()).log() / 2
+        assert_arb_lt(dm_unit_r_sup, ln2 / 2, "Unit-gap right midpoint ceiling < ln(2)/2")
+
+        for m in [1, 10, 100]:
+            N = arb(8000 * m)
+            W = beta * N.log()
+            g = N ** (-2)
+            xg = beta * g / 2
+            gam_g = xg.cosh().log() - 2 * (xg / 2).cosh().log()
+            # Check small-gap bound: -ln f_{beta,g}^2 <= beta*g/2, sum over 5999m < N gives < beta/(2N) < beta/N
+            assert_arb_lt(5999 * m * gam_g, beta / N, "Small-gap bath fidelity loss < beta/N")
+            S_exact = 1000 * m * ln2 - m * gam_unit - 5999 * m * gam_g
+            S_lb = 999 * m * ln2 - beta / N
+            assert_arb_ge(S_exact, S_lb, f"S_exact >= S_lb at beta={beta_s}, m={m}")
+            assert_arb_gt(S_lb, arb(0), f"S_lb > 0 at beta={beta_s}, m={m}")
+
+            # At c0 = 0 and eigenvalues {0, omega_i}, Lambda'(tau) <= 0 on [0, W], so M = Lambda(0) = 0.
+            def neg_lam(t: arb) -> arb:
+                s_term = 2000 * m * (arb(2) / (1 + (-t * g).exp())).log()
+                b_small = 5999 * m * ((1 + (-beta * g / 2).exp()) / (1 + (-(beta / 2 + t) * g).exp())).log()
+                b_unit = m * ((1 + (-beta / 2).exp()) / (1 + (-(beta / 2 + t)).exp())).log()
+                return s_term + b_small + b_unit
+
+            gam_at_mid = neg_lam(W / 2)
+            gam_at_W = neg_lam(W)
+            gam_ub = m * ln2 + W / (2 * N)
+            assert_arb_le(gam_at_mid, gam_at_W, "Monotonicity -Lambda(W/2) <= -Lambda(W)")
+            assert_arb_le(gam_at_W, gam_ub, f"-Lambda(W) <= m ln 2 + W/(2N) at beta={beta_s}, m={m}")
+
+            # Lower bound on Eq. (24) at optimal ell = l_star
+            ts_lb_simple = (W / pi) * (S_lb / (C_star * gam_ub)).log()
+            ts_lb_mid = (W / pi) * (S_exact / (C_star * gam_at_mid)).log()
+            assert_arb_gt(ts_lb_simple, arb(0), f"Simple lower bound > 0 at beta={beta_s}, m={m}")
+            assert_arb_ge(ts_lb_mid, ts_lb_simple, "Exact-mid bound >= simple bound")
+
+            row = {
+                "beta": beta_s,
+                "m": m,
+                "N": 8000 * m,
+                "S_lb_lower": fmt_floor(S_lb, 8),
+                "Gamma_ub_upper": fmt_ceil(gam_ub, 8),
+                "ts_over_beta_lnN_simple_lower": fmt_floor(ts_lb_simple / W, 10),
+                "ts_over_beta_lnN_mid_lower": fmt_floor(ts_lb_mid / W, 10),
+                "Cv_bath_over_N_lower": fmt_floor(cv_per_N_lb, 10),
+                "V_fixed_pm1_over_N_lower": fmt_floor(v_fixed_per_N_lb, 10),
+            }
+            if m == 1:
+                # Verify both midpoint cutoffs fail on [-100, 100] at m = 1 for beta in {0.5, 1, 2, 5}
+                def lam(t: arb) -> arb:
+                    return -neg_lam(t)
+                dm_r_100 = (lam(arb(0)) + lam(arb(100))) / 2 - lam(arb(50))
+                dm_l_100 = (lam(arb(-100)) + lam(arb(0))) / 2 - lam(arb(-50))
+                thresh_lb = lwf * S_lb
+                assert_arb_lt(dm_r_100, thresh_lb, f"Right cutoff fails on [0,100] beta={beta_s}")
+                assert_arb_lt(dm_l_100, thresh_lb, f"Left cutoff fails on [-100,0] beta={beta_s}")
+                assert_arb_lt(dm_unit_l_sup * m, thresh_lb, f"Unit-gap left ceiling < thresh beta={beta_s}")
+                row["dm_right_0_100_upper"] = fmt_ceil(dm_r_100, 8)
+                row["dm_left_m100_0_upper"] = fmt_ceil(dm_l_100, 8)
+                row["cor1_thresh_lb_lower"] = fmt_floor(thresh_lb, 8)
+                rows.append(row)
+            elif m == 100:
+                rows.append(row)
+
+    # Also verify collapse of Lambda''(delta_+) when delta_+ = N^2 (at beta=1, m=1, N=8000):
+    N_chk = arb(8000)
+    dp_chk = N_chk**2
+    g_chk = N_chk ** (-2)
+    lam2_at_dp = (
+        2000 * (g_chk**2 / 4) / ((dp_chk * g_chk / 2).cosh() ** 2)
+        + 5999 * (g_chk**2 / 4) / (((arb(1) / 2 + dp_chk) * g_chk / 2).cosh() ** 2)
+        + (arb(1) / 4) / (((arb(1) / 2 + dp_chk) / 2).cosh() ** 2)
+    )
+    assert_arb_lt(lam2_at_dp, N_chk ** (-3), "Lambda''(N^2) < N^(-3) at beta=1, m=1")
+
+    return {
+        "description": "N=8000m, N_S=N/4, m unit-gap bath qubits + 7999m qubits with gap N^-2, canonical bath, c0=0, [0, beta ln N], P_scr=2^(-N_S/2)",
+        "asymptotic_ts_over_beta_lnN_lower": fmt_floor(asymp_slope, 12),
+        "right_cutoff_per_m_ln2_lower": fmt_floor(right_cutoff_in_m_ln2, 6),
+        "right_cutoff_abs_per_m_lower": fmt_floor(right_cutoff_abs_per_m, 6),
+        "unit_gap_right_dm_sup_upper": fmt_ceil(ln2 / 2, 6),
+        "lam2_at_N2_beta1_m1_upper": fmt_ceil(lam2_at_dp, 16),
+        "samples": rows,
+    }
+
+
+def assert_arb_le(a: arb, b: arb, msg: str) -> None:
+    if not (a <= b):
+        raise AssertionError(f"{msg}: failed {a} <= {b}")
+
+
 def certify_model4_canonical_bh_and_tfim(consts: dict) -> dict:
-    """Model 4: Canonical Eq. (20) — JT/Schwarzian AdS2, AdS_{d+1} (d>=2), and critical 1D TFIM."""
+    """Model 4: Canonical partition-function proxy (arXiv:2404.15403v2 Eq. (20))
+    Z_beta^can(tau) = Z(beta/2+tau)/Z(beta/2) under stated entropy caps (and the
+    thermodynamic limit for 1D critical TFIM).
+
+    NOTE: Eq. (20) is motivated in arXiv:2404.15403v2 as an approximation for a small
+    subsystem (N_S << N_E) with a thermal matrix-element condition. These bounds do
+    NOT certify the exact Eq. (16) subsystem measure; in particular, at alpha = 1
+    (N_E = 0, D_E = 1, rho_{beta E} = 1), Eq. (16) gives the unweighted partition
+    function Z(tau)/Z(0), not the canonical proxy Z(beta/2+tau)/Z(beta/2).
+    """
     pi = consts["pi"]
     C_star = consts["C_star"]
     kappa_a = consts["kappa_a"]
@@ -814,7 +943,10 @@ def certify_model4_canonical_bh_and_tfim(consts: dict) -> dict:
             return (2 * (2 * bp * (k / 2).sin()).cosh()).log()
         return acb.integral(integrand, 0, pi).real / pi
 
-    # Use [-\delta_-, \delta_+] = [-0.4, 0.4], valid for ALL alpha in (0, 1] (since S_+ <= (N/2)*ln2)
+    # Use [-\delta_-, \delta_+] = [-0.4, 0.4] on the thermodynamic-limit canonical Eq. (20) proxy,
+    # for any entropy cap S_+ <= (N/2)*ln2 (written alpha*N*ln2/2 with alpha in (0, 1];
+    # note alpha = 1 is an entropy-cap parameter for the proxy, NOT actual Eq. (16), which
+    # at alpha = 1 gives the unweighted partition function Z(tau)/Z(0)).
     d_tf = arb("0.4")
     bp0 = arb("0.5")
     # Exact certified curvature lower bound: phi''(bp) >= 2 * sech^2(2*bp) on [bp0-d_tf, bp0+d_tf]
@@ -828,7 +960,9 @@ def certify_model4_canonical_bh_and_tfim(consts: dict) -> dict:
     bound_tfim_14 = pref * ((ln2 / 8) / v_tfim_lb).sqrt()
 
     return {
+        "proxy_scope": "Canonical partition-function proxy Z(beta/2+tau)/Z(beta/2) (arXiv:2404.15403v2 Eq. (20)) under stated entropy caps (and thermodynamic limit for TFIM); NOT controlled bounds for the actual Eq. (16) subsystem measure.",
         "jt_schwarzian_ads2": {
+            "scope": "Canonical Eq. (20) proxy; S_0 = 0, entropy cap S_{2,S} <= S_th(beta) = 4*pi^2*C/beta (S_+ <= S_th/2); 4D Schwarzschild (C_V < 0) excluded.",
             "laplace_rel_err_C1_bp1": fmt_ceil(jt_rel_err, 40),
             "dm_right_unit_lower": fmt_floor(dm_jt_right, 12),
             "dm_left_unit_lower": fmt_floor(dm_jt_left, 12),
@@ -836,16 +970,18 @@ def certify_model4_canonical_bh_and_tfim(consts: dict) -> dict:
             "ts_over_beta_upper_S0_zero": fmt_ceil(jt_coeff, 12),
             "S0_over_Sth_max_condition_lower": fmt_floor(jt_s0_ratio_max, 10),
         },
+        "ads_d_plus_1_scope": "Canonical Eq. (20) proxy; S_0 = 0, entropy cap S_{2,S} <= S(beta) = (p+1)*c_d*N_dof*beta^(-p) (S_+ <= S(beta)/2), p = d - 1 >= 1.",
         "ads_d_plus_1": ads_rows,
         "tfim_1d_critical_g1_J1_beta1": {
+            "scope": "Canonical Eq. (20) proxy in the thermodynamic limit, entropy cap S_{2,S} <= alpha*N*ln(2) (S_+ <= alpha*N*ln(2)/2). At alpha = 1, actual Eq. (16) gives the unweighted Z(tau)/Z(0), not this canonical proxy.",
             "jw_vs_ed_max_rel_err": float(f"{max_tfim_err:.3e}"),
             "delta_0": "0.4",
             "v_min_per_site_lower": fmt_floor(v_tfim_lb, 12),
             "dm_left_per_site_lower": fmt_floor(dm_tf_left, 12),
             "dm_right_per_site_lower": fmt_floor(dm_tf_right, 12),
             "large_w_thresh_alpha1_upper": fmt_ceil(thresh_tf_all, 12),
-            "J_ts_cor1_upper_alpha_1": fmt_ceil(bound_tfim_all, 12),
-            "J_ts_cor1_upper_alpha_1_4": fmt_ceil(bound_tfim_14, 12),
+            "J_ts_cor1_upper_proxy_cap_half_N_ln2": fmt_ceil(bound_tfim_all, 12),
+            "J_ts_cor1_upper_proxy_cap_eighth_N_ln2": fmt_ceil(bound_tfim_14, 12),
         },
     }
 
@@ -950,6 +1086,7 @@ def main() -> None:
     u = certify_universal_constants()
     consts = u["objs"]
     fuzz = random_theorem1_fuzz(consts)
+    cex = certify_counterexample_no_midpoint_cutoffs(consts)
     m1 = certify_model1_qubits(consts)
     m2 = certify_model2_noncommuting_blocks(consts)
     m3 = certify_model3_classical_ising(consts)
@@ -963,10 +1100,11 @@ def main() -> None:
         "rounding_convention": "lower bounds ROUND_FLOOR, upper bounds ROUND_CEILING",
         "universal_constants": u["cert"],
         "theorem1_random_check": fuzz,
+        "counterexample_no_midpoint_cutoffs": cex,
         "model1_noninteracting_qubits": m1,
         "model2_noncommuting_4qubit_blocks": m2,
         "model3_classical_1d_ising_boundary": m3,
-        "model4_canonical_bh_and_tfim": m4,
+        "model4_canonical_proxy_eq20_bh_and_tfim": m4,
         "model5_gaussian_and_subextensive": m5,
     }
 
@@ -987,9 +1125,10 @@ def main() -> None:
         assert cb["model2_beta_0_5_direct_tK_upper"] == m2["beta_0_5"]["direct_eq13_tK_upper"], "model2 tK mismatch"
         assert cb["model3_NS_ge_58_J_ts_upper"] == m3["uniform_all_beta_NS_ge_58"]["J_ts_cor1_upper_NS58"], "model3 NS58 mismatch"
         assert cb["model3_alpha_1_4_bh_0_5_asymp_upper"] == m3["alpha_1_4_bh_0_5_N_ge_232"]["J_ts_cor1_asymp_limit_upper"], "model3 mismatch"
-        assert cb["model4_jt_S0_zero_ts_over_beta_upper"] == m4["jt_schwarzian_ads2"]["ts_over_beta_upper_S0_zero"], "jt mismatch"
-        assert cb["model4_ads5_ts_over_beta_upper"] == m4["ads_d_plus_1"][2]["ts_over_beta_upper"], "ads5 mismatch"
-        assert cb["model4_tfim_crit_alpha_1_upper"] == m4["tfim_1d_critical_g1_J1_beta1"]["J_ts_cor1_upper_alpha_1"], "tfim mismatch"
+        assert cb["counterexample_asymp_slope_lower"] == cex["asymptotic_ts_over_beta_lnN_lower"], "cex slope mismatch"
+        assert cb["model4_proxy_jt_S0_zero_cap_Sth_over_beta_upper"] == m4["jt_schwarzian_ads2"]["ts_over_beta_upper_S0_zero"], "jt mismatch"
+        assert cb["model4_proxy_ads5_cap_Sth_over_beta_upper"] == m4["ads_d_plus_1"][2]["ts_over_beta_upper"], "ads5 mismatch"
+        assert cb["model4_proxy_tfim_thermo_cap_half_N_ln2_upper"] == m4["tfim_1d_critical_g1_J1_beta1"]["J_ts_cor1_upper_proxy_cap_half_N_ln2"], "tfim mismatch"
         assert cb["model5_gauss_sym_lower"] == m5["gaussian_coeff_sym_lower"], "gauss lower mismatch"
         assert cb["model5_gauss_sym_upper"] == m5["gaussian_coeff_sym_upper"], "gauss sym upper mismatch"
         assert cb["model5_gauss_thm1_upper"] == m5["gaussian_coeff_thm1_upper"], "gauss thm1 upper mismatch"
@@ -1000,15 +1139,17 @@ def main() -> None:
         "problem": "PC-11317",
         "C_star_upper": u["cert"]["C_star_upper"],
         "prefactor_upper": u["cert"]["prefactor_2kappa_over_sqrt_piC_upper"],
+        "counterexample_asymp_slope_lower": cex["asymptotic_ts_over_beta_lnN_lower"],
         "model1_univ_h_ts_upper": m1["uniform_h_ts_upper"],
         "model1_bh05_cor1_upper": m1["case_alpha_1_4_bh_0_5"]["h_ts_cor1_upper_all_N"],
         "model1_bh05_direct_h_tK_upper": m1["case_alpha_1_4_bh_0_5"]["direct_eq13_h_tK_upper"],
         "model2_b05_cor1_upper": m2["beta_0_5"]["ts_cor1_upper_all_m"],
         "model2_b05_direct_tK_upper": m2["beta_0_5"]["direct_eq13_tK_upper"],
         "model3_NS58_J_ts_upper": m3["uniform_all_beta_NS_ge_58"]["J_ts_cor1_upper_NS58"],
-        "model4_jt_S0_zero_over_beta_upper": m4["jt_schwarzian_ads2"]["ts_over_beta_upper_S0_zero"],
-        "model4_ads5_over_beta_upper": m4["ads_d_plus_1"][2]["ts_over_beta_upper"],
-        "model4_tfim_crit_alpha1_upper": m4["tfim_1d_critical_g1_J1_beta1"]["J_ts_cor1_upper_alpha_1"],
+        "model4_scope": "canonical_Eq20_proxy_stated_entropy_caps_TFIM_thermodynamic_limit",
+        "model4_proxy_jt_S0_zero_cap_Sth_over_beta_upper": m4["jt_schwarzian_ads2"]["ts_over_beta_upper_S0_zero"],
+        "model4_proxy_ads5_cap_Sth_over_beta_upper": m4["ads_d_plus_1"][2]["ts_over_beta_upper"],
+        "model4_proxy_tfim_thermo_cap_half_N_ln2_upper": m4["tfim_1d_critical_g1_J1_beta1"]["J_ts_cor1_upper_proxy_cap_half_N_ln2"],
         "model5_gauss_sandwich": [m5["gaussian_coeff_sym_lower"], m5["gaussian_coeff_thm1_upper"]],
         "fuzz_passed": fuzz["all_passed"],
         "candidate_json_checked": cand_checked,
